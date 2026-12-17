@@ -6,12 +6,13 @@ import {
   fontSizeOptions,
   fontFamilyOptions,
 } from '@/constants/articleProps';
+import { useOutsideClickClose } from '@/hooks/useOutsideClickClose';
 import { ArrowButton } from '@/ui/arrow-button';
 import { RadioGroup } from '@/ui/radio-group';
 import { Select } from '@/ui/select';
 import { Separator } from '@/ui/separator';
 import { clsx } from 'clsx';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from 'src/ui/button';
 import { Text } from 'src/ui/text';
 
@@ -28,43 +29,31 @@ export const ArticleParamsForm = ({
   settings,
   setArticleState,
 }: ArticleParamsFormProps): React.JSX.Element => {
-  const [draft, setDraft] = useState<ArticleStateType>(settings);
+  const [formState, setFormState] = useState<ArticleStateType>(settings);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const sidebarRef = useRef<HTMLDivElement | null>(null);
 
-  // синхронизация черновика, если родитель обновил данные извне
-  useEffect(() => {
-    setDraft(settings);
-  }, [settings]);
-
   // Клик вне - слушатель вешается только при открытом сайдбаре
-  useEffect(() => {
-    if (!isSidebarOpen) return;
-
-    const handleClickOutside = (event: MouseEvent): void => {
-      if (sidebarRef.current && !sidebarRef.current.contains(event.target as Node)) {
-        setIsSidebarOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return (): void => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isSidebarOpen]);
+  useOutsideClickClose({
+    isOpen: isSidebarOpen,
+    rootRef: sidebarRef,
+    onChange: setIsSidebarOpen,
+  });
 
   const handleDraftUpdate =
     (field: keyof ArticleStateType) =>
     (value: OptionType): void => {
       /* setDraft({...draft, [field]: value }); */
-      setDraft((prevState) => ({ ...prevState, [field]: value }));
+      setFormState((prevState) => ({ ...prevState, [field]: value }));
     };
 
   const handleApply = (): void => {
-    setArticleState(draft);
+    setArticleState(formState);
     setIsSidebarOpen(false);
   };
 
   const handleReset = (): void => {
-    setDraft(defaultArticleState);
+    setFormState(defaultArticleState);
     setArticleState(defaultArticleState);
   };
 
@@ -96,7 +85,7 @@ export const ArticleParamsForm = ({
 
           <Select
             title="Шрифт"
-            selected={draft.fontFamilyOption}
+            selected={formState.fontFamilyOption}
             options={fontFamilyOptions}
             onChange={handleDraftUpdate('fontFamilyOption')}
           />
@@ -105,13 +94,13 @@ export const ArticleParamsForm = ({
             name="Размер шрифта"
             title="Размер шрифта"
             options={fontSizeOptions}
-            selected={draft.fontSizeOption}
+            selected={formState.fontSizeOption}
             onChange={handleDraftUpdate('fontSizeOption')}
           />
 
           <Select
             title="Цвет шрифта"
-            selected={draft.fontColor}
+            selected={formState.fontColor}
             options={fontColors}
             onChange={handleDraftUpdate('fontColor')}
           />
@@ -120,14 +109,14 @@ export const ArticleParamsForm = ({
 
           <Select
             title="Цвет фона"
-            selected={draft.backgroundColor}
+            selected={formState.backgroundColor}
             options={backgroundColors}
             onChange={handleDraftUpdate('backgroundColor')}
           />
 
           <Select
             title="Ширина контента"
-            selected={draft.contentWidth}
+            selected={formState.contentWidth}
             options={contentWidthArr}
             onChange={handleDraftUpdate('contentWidth')}
           />
