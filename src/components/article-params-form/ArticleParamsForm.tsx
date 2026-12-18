@@ -58,13 +58,12 @@ export const ArticleParamsForm = ({
   };
 
   return (
-    <>
+    <div ref={sidebarRef}>
       <ArrowButton
         isOpen={isSidebarOpen}
         onClick={() => setIsSidebarOpen(!isSidebarOpen)}
       />
       <aside
-        ref={sidebarRef}
         className={clsx(styles.container, {
           [styles.container_open]: isSidebarOpen,
         })}
@@ -127,6 +126,6 @@ export const ArticleParamsForm = ({
           </div>
         </form>
       </aside>
-    </>
+    </div>
   );
 };
